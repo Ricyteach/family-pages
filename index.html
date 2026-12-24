@@ -1,2 +1,169 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><title>Nothing here</title></head><body></body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>The Game Shelf</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='3' y='5' width='8' height='21' rx='1' fill='%23d9482b'/><rect x='12' y='9' width='7' height='17' rx='1' fill='%23f2b233'/><rect x='20' y='6' width='8' height='20' rx='1' fill='%232d7f86'/><rect x='1' y='26' width='30' height='4' rx='1' fill='%238a5427'/></svg>">
+<style>
+@font-face{font-family:"Shrikhand";src:url(fonts/shrikhand-latin-400-normal.woff2) format("woff2");font-display:block}
+@font-face{font-family:"Atkinson";src:url(fonts/atkinson-hyperlegible-latin-400-normal.woff2) format("woff2");font-weight:400}
+@font-face{font-family:"Atkinson";src:url(fonts/atkinson-hyperlegible-latin-700-normal.woff2) format("woff2");font-weight:700}
+:root{--wall:#1f5a5c;--wall2:#246669;--cream:#fff3d9;--gold:#f6bd3f;--red:#dc4a2c;--wood:#a4672f;--wood-lt:#c78746;--wood-dk:#6d3f1a;--box:clamp(144px,37vw,196px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--cream);font:400 18px/1.5 Atkinson,system-ui,sans-serif;
+  background:var(--wall) repeating-linear-gradient(90deg,var(--wall) 0 38px,var(--wall2) 38px 76px);overflow-x:hidden}
+.wrap{max-width:1080px;margin:0 auto;padding:clamp(24px,5vw,52px) clamp(16px,4vw,40px) 48px}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:20px}
+h1{margin:0;font:400 clamp(44px,10vw,96px)/.95 Shrikhand,Georgia,serif;color:var(--gold);text-shadow:0 .055em 0 #9c3018,0 .1em .16em rgba(0,0,0,.35);transform:rotate(-2deg);transform-origin:0 100%}
+
+/* shelves */
+.shelf{position:relative;margin-top:44px}
+.row{display:flex;flex-wrap:wrap;gap:0 clamp(18px,4vw,46px);margin:0;padding:0 clamp(12px,3vw,34px);list-style:none;align-items:flex-end;position:relative;z-index:2}
+.board{height:30px;margin:0 -8px 46px;border-radius:4px;position:relative;
+  background:linear-gradient(var(--wood-lt) 0 8px,var(--wood) 8px 24px,var(--wood-dk) 24px);box-shadow:0 18px 22px -8px rgba(0,0,0,.45)}
+.board::before,.board::after{content:"";position:absolute;top:30px;width:20px;height:34px;background:var(--wood-dk);clip-path:polygon(0 0,100% 0,100% 30%,40% 100%,0 100%)}
+.board::before{left:9%}.board::after{right:9%;transform:scaleX(-1)}
+
+/* game boxes */
+.slot{width:var(--box);display:flex;align-items:flex-end;min-height:calc(var(--box)*1.42 + 26px)}
+.box{display:block;width:100%;aspect-ratio:12/17;border:0;padding:0;cursor:pointer;position:relative;color:#fff;font:inherit;text-align:left;background:var(--c,#444);
+  border-radius:3px;box-shadow:inset 11px 0 0 rgba(0,0,0,.28),inset 12px 0 0 rgba(255,255,255,.22),9px 0 0 -2px rgba(0,0,0,.32),16px 6px 18px rgba(0,0,0,.4);transform-origin:50% 100%;transition:transform .28s cubic-bezier(.2,1.5,.4,1)}
+.box img{position:absolute;top:0;left:11px;width:calc(100% - 11px);height:100%;object-fit:cover;border-radius:3px}
+.box::after{content:"";position:absolute;inset:0;border-radius:3px;background:linear-gradient(90deg,rgba(0,0,0,.42) 0 11px,rgba(255,255,255,.28) 11px 12px,transparent 12px),linear-gradient(115deg,rgba(255,255,255,.2),transparent 32%)}
+.box .plain{position:absolute;inset:0;padding:22px 16px 16px 28px;font:400 clamp(21px,5vw,30px)/1.06 Shrikhand,Georgia,serif}
+.box:hover,.box:focus-visible,.box[aria-expanded=true]{transform:translateY(-14px) rotate(-2.2deg) scale(1.03)}
+.box:focus-visible,.go:focus-visible,.x:focus-visible,.cat:focus-visible{outline:4px solid var(--gold);outline-offset:5px}
+.empty{width:100%;aspect-ratio:12/17;border:3px dashed rgba(255,243,217,.42);border-bottom:0;border-radius:8px 8px 0 0;display:grid;place-items:center;text-align:center;padding:16px;font-weight:700;color:rgba(255,243,217,.86);line-height:1.3}
+.empty b{display:block;font:400 54px/1 Shrikhand,Georgia,serif;color:var(--gold);margin-bottom:6px}
+
+/* the card that opens */
+dialog{border:0;padding:0;width:min(760px,calc(100vw - 28px));max-height:calc(100vh - 28px);background:var(--cream);color:#2b2118;border-radius:10px;box-shadow:0 30px 80px rgba(0,0,0,.55);overflow:auto}
+dialog::backdrop{background:rgba(9,32,34,.78)}
+.card{display:grid;grid-template-columns:minmax(0,250px) 1fr}
+.card .art{min-height:340px;background:var(--c) center/cover}
+.card .txt{padding:34px 30px 30px}
+.card h2{margin:0 34px 12px 0;font:400 34px/1.05 Shrikhand,Georgia,serif;color:#b23a1e}
+.card .facts{margin:0 0 14px;font-weight:700}
+.card p{margin:0 0 24px}
+.go{display:inline-block;padding:13px 34px;border-radius:8px;background:var(--red);color:#fff;font:400 26px/1.1 Shrikhand,Georgia,serif;text-decoration:none;box-shadow:0 5px 0 #8e2a15}
+.go:hover{background:#e85a3b}.go:active{transform:translateY(4px);box-shadow:0 1px 0 #8e2a15}
+.x{position:absolute;top:12px;right:12px;width:44px;height:44px;border:0;border-radius:50%;background:rgba(43,33,24,.1);font-size:26px;line-height:1;cursor:pointer;color:#2b2118}
+@media(max-width:560px){.card{grid-template-columns:1fr}.card .art{min-height:0;aspect-ratio:16/11;background-position:center 68%}.card .txt{padding:24px 22px 26px}.x{background:var(--cream)}}
+
+/* the cat */
+.cat{position:relative;flex:none;width:clamp(116px,24vw,196px);border:0;background:none;padding:0;cursor:pointer;margin-bottom:0}
+.cat::after{content:"";display:block;height:14px;margin:-3px -10px 0;border-radius:3px;background:linear-gradient(var(--wood-lt) 0 5px,var(--wood) 5px 11px,var(--wood-dk) 11px);box-shadow:0 10px 12px -5px rgba(0,0,0,.45);position:relative}
+.cat svg{display:block;width:100%;overflow:visible}
+.cat .tail{transform-box:fill-box;transform-origin:8% 80%;animation:tail 5s ease-in-out infinite}
+.cat .body{transform-box:fill-box;transform-origin:50% 100%;animation:breathe 3.6s ease-in-out infinite}
+.cat .open{display:none}.cat.awake .open{display:block}.cat.awake .shut{display:none}
+.say{position:absolute;right:58%;bottom:92%;width:max-content;max-width:210px;background:var(--cream);color:#2b2118;padding:9px 14px;border-radius:14px 14px 3px 14px;font-weight:700;line-height:1.3;opacity:0;transform:translateY(8px);transition:.2s}
+.cat.awake .say{opacity:1;transform:none}
+@keyframes breathe{50%{transform:scaleY(1.035)}}
+@keyframes tail{0%,70%,100%{transform:rotate(0)}80%{transform:rotate(-9deg)}90%{transform:rotate(5deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>The Game<br>Shelf</h1>
+    <button class="cat" id="cat" aria-label="Wake the cat">
+      <span class="say" id="say" role="status"></span>
+      <svg viewBox="0 0 200 118" aria-hidden="true">
+        <path class="tail" d="M158 98c26 4 40-14 30-34-5-10-17-8-15 1 2 10-5 18-20 15z" fill="#d9772c"/>
+        <g class="body">
+          <path d="M34 112c-8-40 22-72 72-72 44 0 68 32 64 72z" fill="#ef8f3c"/>
+          <path d="M104 40c5 9 5 18 1 27M124 43c6 10 7 19 3 29M143 52c5 9 6 17 3 25" stroke="#c4621f" stroke-width="7" fill="none" stroke-linecap="round"/>
+        </g>
+        <path d="M22 52l5-32 22 15h20l22-15 5 34c4 34-12 56-38 56S16 88 22 52z" fill="#f59c4b"/>
+        <path d="M31 30l2 14 9-7zM87 30l-2 14-9-7z" fill="#f7c3a0"/>
+        <path d="M59 35v13M48 37l2 9M70 37l-2 9" stroke="#c4621f" stroke-width="5" stroke-linecap="round"/>
+        <path d="M59 78c-13 0-21 7-21 16s9 15 21 15 21-6 21-15-8-16-21-16z" fill="#fff3d9"/>
+        <path d="M54 80h10l-5 6z" fill="#b23a1e"/>
+        <path d="M59 86v4M59 90c-3 5-9 5-11 1M59 90c3 5 9 5 11 1" stroke="#5a3115" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+        <g class="shut" stroke="#5a3115" stroke-width="3.6" fill="none" stroke-linecap="round"><path d="M33 68c4 5 11 5 15 0M70 68c4 5 11 5 15 0"/></g>
+        <g class="open"><circle cx="41" cy="66" r="8.5" fill="#d8ef8a"/><circle cx="77" cy="66" r="8.5" fill="#d8ef8a"/><ellipse cx="41" cy="66" rx="3" ry="7" fill="#2b2118"/><ellipse cx="77" cy="66" rx="3" ry="7" fill="#2b2118"/></g>
+        <path d="M30 84L8 80M30 91L9 95M88 84l22-4M88 91l21 4" stroke="#fff3d9" stroke-width="2" stroke-linecap="round"/>
+        <path d="M92 112c0-10 8-14 17-14s17 5 17 14z" fill="#fff3d9"/>
+      </svg>
+    </button>
+  </header>
+  <main id="shelves"></main>
+</div>
+
+<dialog id="dlg" aria-labelledby="dt">
+  <button class="x" id="x" aria-label="Put it back">&times;</button>
+  <div class="card"><div class="art" id="da"></div>
+    <div class="txt"><h2 id="dt"></h2><div class="facts" id="df"></div><p id="dp"></p><a class="go" id="dg">Play</a></div></div>
+</dialog>
+
+<script src="games.js"></script>
+<script>
+(function () {
+  var games = window.GAMES || [], main = document.getElementById("shelves"), dlg = document.getElementById("dlg"), last;
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
+  function $(id) { return document.getElementById(id); }
+
+  function slotFor(g) {
+    var li = el("li", "slot"), b = el("button", "box");
+    b.style.setProperty("--c", g.color || "#444");
+    b.setAttribute("aria-label", g.title);
+    b.setAttribute("aria-haspopup", "dialog");
+    if (g.cover) {
+      var i = el("img"); i.alt = ""; i.src = g.folder + "/" + g.cover;
+      i.onerror = function () { i.replaceWith(el("span", "plain", g.title)); };
+      b.appendChild(i);
+    } else b.appendChild(el("span", "plain", g.title));
+    b.onclick = function () { open(g, b); };
+    li.appendChild(b); return li;
+  }
+  function empty() {
+    var li = el("li", "slot"), d = el("div", "empty"), s = el("span");
+    s.appendChild(el("b", "", "?")); s.appendChild(document.createTextNode("Next game goes here"));
+    d.appendChild(s); li.appendChild(d); return li;
+  }
+  function open(g, b) {
+    last = b; b.setAttribute("aria-expanded", "true");
+    $("dt").textContent = g.title;
+    $("df").textContent = [g.kind, g.time, g.by && "Made by " + g.by].filter(Boolean).join(", ");
+    $("dp").textContent = g.about || "";
+    $("da").style.setProperty("--c", g.color || "#444");
+    $("da").style.backgroundImage = g.cover ? 'url("' + g.folder + "/" + g.cover + '")' : "none";
+    $("dg").href = g.folder + "/";
+    dlg.showModal(); $("dg").focus();
+  }
+  $("x").onclick = function () { dlg.close(); };
+  dlg.onclick = function (e) { if (e.target === dlg) dlg.close(); };
+  dlg.addEventListener("close", function () { if (last) { last.setAttribute("aria-expanded", "false"); last.focus(); } });
+
+  /* As many boxes on each shelf as fit, with at least one empty place. */
+  var shown = 0;
+  function build() {
+    var probe = el("div"); probe.style.width = "var(--box)"; main.appendChild(probe);
+    var bw = probe.offsetWidth, w = main.clientWidth; probe.remove();
+    var pad = Math.min(34, Math.max(12, innerWidth * .03)) * 2, gap = Math.min(46, Math.max(18, innerWidth * .04));
+    var n = Math.max(1, Math.floor((w - pad + gap) / (bw + gap)));
+    if (n === shown) return; shown = n;
+    main.textContent = "";
+    var items = games.map(slotFor); items.push(empty());
+    while (items.length % n) items.push(el("li", "slot"));
+    for (var k = 0; k < items.length; k += n) {
+      var s = el("section", "shelf"), ul = el("ul", "row");
+      items.slice(k, k + n).forEach(function (x) { if (!x.firstChild) x.setAttribute("aria-hidden", "true"); ul.appendChild(x); });
+      s.appendChild(ul); s.appendChild(el("div", "board")); main.appendChild(s);
+    }
+  }
+  build(); addEventListener("resize", build);
+
+  var lines = ["Mrrp?", "I was on guard. With my eyes shut.", "Pick a game. I will supervise.", "Five more minutes.", "I have finished every game here. Twice.", "That is my shelf. You may borrow it.", "Is it supper?"], n = 0, t;
+  $("cat").onclick = function () {
+    $("say").textContent = lines[n++ % lines.length]; this.classList.add("awake");
+    clearTimeout(t); t = setTimeout(function () { $("cat").classList.remove("awake"); }, 3200);
+  };
+})();
+</script>
+</body>
+</html>

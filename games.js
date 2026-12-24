@@ -1,0 +1,23 @@
+/*
+  THE LIST OF GAMES ON THE SHELF
+
+  To add a game:
+    1. Make a folder for it, such as "my-game", with the game saved inside as "index.html".
+    2. Put a tall picture in the folder and call it "cover.jpg" (about 600 by 850). This is optional.
+       Without a picture, the shelf makes a plain box in the color you choose.
+    3. Copy one of the blocks below, paste it after the last one, and change the words.
+
+  Everybody on the internet can read this file. Do not put full names, birthdays,
+  addresses, schools or photographs of people in it.
+*/
+window.GAMES = [
+  {
+    title: "The Ninth Lamp of Tarrowspan",
+    folder: "ninth-lamp",
+    cover: "cover.jpg",
+    color: "#3a2f63",
+    kind: "Mystery adventure",
+    time: "about 2 hours",
+    about: "Somebody has stolen the oldest light on the bridge. Question the suspects, gather the clues, and find out who did it before the fog comes in."
+  }
+];
