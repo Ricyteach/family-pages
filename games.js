@@ -28,5 +28,14 @@ window.GAMES = [
     kind: "Open-world space adventure",
     time: "as long as you like",
     about: "Dig, build, dive and fly your own ship across a galaxy of strange worlds, with a very old barnacle for company. Upgrade your ship, befriend odd creatures, and find out who switched off the hum."
+  },
+  {
+    title: "Curtain Up at the Larkspur",
+    folder: "larkspur",
+    cover: "cover.jpg",
+    color: "#4b3a8c",
+    kind: "Theater directing game",
+    time: "15 minutes or all afternoon",
+    about: "You are the director. Choose one of eleven plays or write your own. Cast the actors, dress them, light the stage, change the script, and watch the whole company perform it on Opening Night."
   }
 ];
