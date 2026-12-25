@@ -19,5 +19,14 @@ window.GAMES = [
     kind: "Mystery adventure",
     time: "about 2 hours",
     about: "Somebody has stolen the oldest light on the bridge. Question the suspects, gather the clues, and find out who did it before the fog comes in."
+  },
+  {
+    title: "Starburrow",
+    folder: "starburrow",
+    cover: "cover.jpg",
+    color: "#4b2a8a",
+    kind: "Open-world space adventure",
+    time: "as long as you like",
+    about: "Dig, build, dive and fly your own ship across a galaxy of strange worlds, with a very old barnacle for company. Upgrade your ship, befriend odd creatures, and find out who switched off the hum."
   }
 ];
