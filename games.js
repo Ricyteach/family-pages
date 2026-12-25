@@ -46,5 +46,14 @@ window.GAMES = [
     kind: "Open-world space action adventure",
     time: "Hours and hours",
     about: "Fly between nine worlds, raid alien fortresses, survive the night, and walk around inside your own ship while it flies. Win back the stolen sunstones with a very small storm cloud for company."
+  },
+  {
+    title: "The Great Mitten Melee",
+    folder: "mitten-melee",
+    cover: "cover.jpg",
+    color: "#a32722",
+    kind: "Party game for the TV, 1 to 8 players",
+    time: "about 6 minutes",
+    about: "Put the game on a big screen and use phones, tablets, game controllers or the keyboard to play. Five fast rounds: gather mittens, throw snowballs, shovel the yard, stay on the ice, and fight over the last cookie."
   }
 ];

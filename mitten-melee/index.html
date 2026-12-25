@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>The Great Mitten Melee</title>
+<style>
+@font-face{font-family:Shrikhand;src:url(../fonts/shrikhand-latin-400-normal.woff2) format("woff2");font-display:block}
+@font-face{font-family:Atkinson;src:url(../fonts/atkinson-hyperlegible-latin-400-normal.woff2) format("woff2");font-weight:400}
+@font-face{font-family:Atkinson;src:url(../fonts/atkinson-hyperlegible-latin-700-normal.woff2) format("woff2");font-weight:700}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#12281f;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:0 0;overflow:hidden;color:#26312c;font:400 26px/1.3 Atkinson,sans-serif}
+canvas{display:block}
+#world,#knit{position:absolute;inset:0;width:1280px;height:720px}
+.layer{position:absolute;inset:0;display:none}
+.layer.on{display:block}
+.tag{background:#fbf4e2;border-radius:10px;outline:3px dashed #b9332c;outline-offset:-12px;box-shadow:0 8px 0 rgba(40,10,8,.35)}
+h1,h2{font:400 84px/.95 Shrikhand,serif;margin:0;color:#fbf4e2;text-shadow:0 5px 0 #6d1613}
+/* lobby */
+#lobby h1{position:absolute;left:56px;top:46px;width:730px;background:#7d1c19;border-radius:10px;padding:16px 28px 20px;font-size:76px}
+.layer canvas{margin:0 auto}
+#slots li.hop canvas{animation:hop .35s}@keyframes hop{50%{transform:translateY(-22px)}}
+#slots{position:absolute;left:56px;top:256px;width:730px;display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:0;padding:0;list-style:none}
+#slots li{height:176px;border-radius:10px;background:rgba(251,244,226,.96);text-align:center;padding-top:8px;font-weight:700;font-size:24px;overflow:hidden}
+#slots li.empty{background:rgba(74,14,12,.55);color:#fbf4e2;font-weight:400;display:flex;align-items:center;justify-content:center;padding:0}
+#slots small{display:block;font-size:18px;font-weight:400;color:#5a5f56;line-height:1}
+#join{position:absolute;right:56px;top:46px;width:384px;height:574px;padding:32px 34px;text-align:center}
+#join p{margin:0}
+#join .addr{font-weight:700;font-size:25px;margin:4px 0 8px}
+#qr{width:250px;height:250px;margin:0 auto 10px;display:block;image-rendering:pixelated}
+#code{font:700 82px/1 Atkinson;letter-spacing:.12em;margin:4px 0 6px .12em;color:#a32722}
+#netmsg{font-size:20px;line-height:1.2;color:#5a5f56}
+#hint{position:absolute;left:56px;right:56px;bottom:24px;color:#fbf4e2;font-size:23px;text-align:center;background:#4a0e0c;border-radius:8px;padding:8px 10px;white-space:nowrap}
+/* intro */
+#intro .tag{position:absolute;left:190px;top:150px;width:900px;padding:50px 60px 46px;text-align:center}
+#intro h2,#scores h2,#final h2{color:#a32722;text-shadow:none;font-size:72px}
+#intro .n{font-weight:700;font-size:26px;color:#1f5a45}
+#intro p{font-size:34px;margin:20px 0 26px}
+#intro .btn{display:inline-block;background:#1f5a45;color:#fff;border-radius:60px;padding:12px 34px;font-weight:700;font-size:32px}
+#count{position:absolute;left:0;right:0;bottom:44px;text-align:center;font:400 84px/1 Shrikhand;color:#fbf4e2;text-shadow:0 5px 0 #12281f}
+/* scores */
+#scores .tag{position:absolute;left:170px;top:44px;width:940px;height:632px;padding:32px 56px}
+#scores h2{font-size:52px;text-align:center;margin-bottom:12px}
+.line{display:flex;align-items:center;height:62px;gap:16px;font-size:28px}
+.line b{width:190px;white-space:nowrap;overflow:hidden}
+.bar{flex:1;height:30px;background:#e8dfc8;border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;width:0;transition:width 1.4s cubic-bezier(.2,.8,.3,1)}
+.line .r{width:118px;text-align:right;font-size:24px;color:#5a5f56;white-space:nowrap}.line .p{width:56px;text-align:right;font-weight:700}
+/* final */
+#final h2{position:absolute;left:56px;right:56px;top:32px;background:#7d1c19;border-radius:10px;padding:8px 0 14px;text-align:center;color:#fbf4e2;font-size:76px;text-shadow:0 5px 0 #6d1613}
+#awards{position:absolute;left:56px;right:56px;top:150px;display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+#awards.few{top:225px}#awards.few div{height:270px;font-size:24px;padding-top:14px}#awards.few b{font-size:32px}
+#awards div{background:#fbf4e2;border-radius:10px;text-align:center;padding:8px 10px;height:232px;font-size:21px;line-height:1.15}
+#awards div.win{outline:7px solid #f0b429}
+#awards b{display:block;font-size:26px}#awards span{display:block;color:#a32722;font-weight:700;margin-top:3px}
+/* start chooser */
+#choose{background:#7d1c19;z-index:5}
+#choose.on{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px}
+#choose h1{text-align:center}
+#choose button,#choose a{font:700 34px Atkinson;border:0;border-radius:60px;padding:22px 54px;background:#fbf4e2;color:#7d1c19;text-decoration:none;cursor:pointer;min-width:640px;text-align:center}
+#choose a{background:#1f5a45;color:#fff}
+#choose :focus-visible{outline:6px solid #f0b429}
+#choose p{color:#fbf4e2;margin:0}
+/* phones that open this page */
+@media (pointer:coarse) and (max-width:900px){body.asking #stage{position:static;transform:none!important;width:100%;height:100%}
+ body.asking #choose h1{font-size:44px}body.asking #choose button,body.asking #choose a{min-width:0;width:86vw;font-size:22px;padding:18px}body.asking #choose p{font-size:18px;padding:0 8vw;text-align:center}}
+</style>
+</head>
+<body class="asking">
+<div id="stage">
+  <canvas id="world" width="1280" height="720"></canvas>
+  <canvas id="knit" width="1280" height="720"></canvas>
+  <section id="lobby" class="layer"><h1>The Great<br>Mitten Melee</h1><ul id="slots"></ul>
+    <div id="join" class="tag"><p>Join with a phone or tablet</p><canvas id="qr"></canvas><p class="addr">games.teachey.org/play</p><p>and type this code</p><div id="code">····</div><p id="netmsg">Connecting…</p></div>
+    <div id="hint"></div></section>
+  <section id="intro" class="layer"><div class="tag"><div class="n"></div><h2></h2><p></p><span class="btn"></span></div><div id="count"></div></section>
+  <section id="scores" class="layer"><div class="tag"><h2></h2><div id="lines"></div></div></section>
+  <section id="final" class="layer"><h2></h2><div id="awards"></div><div id="hint2" style="position:absolute;left:56px;right:56px;bottom:24px;text-align:center;color:#fbf4e2;background:#4a0e0c;border-radius:8px;padding:8px;font-size:23px"></div></section>
+  <section id="choose" class="layer on"><h1>The Great Mitten Melee</h1><button id="big">Show the game on this screen</button><a href="../play/">Use this device as a controller</a><p>Show the game on a TV or laptop. Each player uses a phone, tablet, game controller or keyboard.</p></section>
+</div>
+<script src="../lib/tv-link.js"></script>
+<script src="../lib/peerjs.min.js"></script>
+<script src="../lib/qrcode.js"></script>
+<script src="art.js"></script>
+<script src="rounds.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

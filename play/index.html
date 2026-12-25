@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#7d1c19">
+<title>Controller</title>
+<style>
+@font-face{font-family:Shrikhand;src:url(../fonts/shrikhand-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Atkinson;src:url(../fonts/atkinson-hyperlegible-latin-400-normal.woff2) format("woff2");font-weight:400}
+@font-face{font-family:Atkinson;src:url(../fonts/atkinson-hyperlegible-latin-700-normal.woff2) format("woff2");font-weight:700}
+:root{--me:#a32722;--cream:#fbf4e2}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#7d1c19;color:var(--cream);font:400 20px/1.35 Atkinson,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+section{display:none}section.on{display:block}
+#join{max-width:440px;margin:0 auto;padding:26px 24px 40px}
+h1{font:400 40px/1 Shrikhand,serif;margin:0 0 20px}
+label{display:block;font-weight:700;margin:14px 0 6px}
+input[type=text]{width:100%;font:700 30px Atkinson;padding:12px 14px;border:0;border-radius:10px;background:var(--cream);color:#26312c;-webkit-user-select:text;user-select:text}
+#c{text-transform:uppercase;letter-spacing:.25em}
+.check{display:flex;gap:12px;align-items:center;font-weight:400}.check input{width:30px;height:30px;flex:none;accent-color:#1f5a45}
+button{font:700 24px Atkinson;border:0;border-radius:60px;padding:16px 24px;background:#1f5a45;color:#fff;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:5px solid #f0b429}
+#go{width:100%;margin-top:22px;font-size:28px}#castb{width:100%;margin-bottom:18px;background:var(--cream);color:#7d1c19;display:none}
+#msg{min-height:54px;margin:14px 0 0}
+#pad.on{position:fixed;inset:0;background:#12281f;touch-action:none;display:grid;grid-template:auto 1fr/1fr 1fr;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#top{grid-column:1/3;background:var(--me);color:#fff;display:flex;align-items:center;gap:10px;padding:8px 14px;min-height:62px}
+#top b{font-size:24px;text-shadow:0 1px 3px #0008}#say{flex:1;font-size:18px;line-height:1.15;text-shadow:0 1px 3px #0008}
+@media (max-width:480px){#say{flex:1 0 40%}#top button{flex:1;padding:11px 8px;font-size:17px}}
+#top button{font-size:19px;padding:11px 16px;background:#12281f;color:#fff}
+#stick{position:relative;overflow:hidden;touch-action:none}
+#base,#knob{position:absolute;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+#base{width:168px;height:168px;border:5px solid #ffffff40;background:#ffffff12}#knob{width:78px;height:78px;background:var(--cream)}
+#act{margin:14px;border-radius:26px;background:var(--me);color:#fff;font:400 clamp(30px,8vw,64px)/1 Shrikhand;padding:0;touch-action:none;box-shadow:inset 0 -12px 0 #0004;text-shadow:0 3px 0 #0005}
+#act.down{box-shadow:inset 0 0 0 400px #0003}
+@media (orientation:portrait){#pad.on{grid-template:auto 1fr 38%/1fr}#top{grid-column:1;flex-wrap:wrap}#act{font-size:58px}}
+</style>
+</head>
+<body>
+<section id="join" class="on">
+  <h1>Join the game</h1>
+  <button id="castb">Put the game on the TV</button>
+  <label for="c">Code on the TV</label><input id="c" type="text" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false">
+  <label for="n">Your name</label><input id="n" type="text" maxlength="10" autocomplete="off" spellcheck="false">
+  <label class="check"><input id="l" type="checkbox"><span>I am a little player (makes it easier)</span></label>
+  <button id="go">Join</button><p id="msg" role="status"></p>
+</section>
+<section id="pad">
+  <div id="top"><b id="who"></b><span id="say"></span><button id="col">Color</button><button id="bots"></button><button id="start">Start</button></div>
+  <div id="stick"><div id="base"></div><div id="knob"></div></div><button id="act">GO</button>
+</section>
+<script src="../lib/tv-link.js"></script>
+<script src="../lib/peerjs.min.js"></script>
+<script>
+(function(){
+function $(s){return document.querySelector(s)}
+var COL=["#c62f27","#2467c9","#b98305","#2f8f4e","#8a45b8","#cf640e","#d04c89","#17858d"],store={};try{store=localStorage;store.getItem("x")}catch(e){store={}}
+if(!store.padId)store.padId=Math.random().toString(36).slice(2)+Date.now().toString(36);
+var peer=null,conn=null,cast_=null,want=false,open=false,seq=0,st={},tries=0,retry=0,code="";
+var q=/[?&]c=([A-Za-z]{4})/.exec(location.search);$("#c").value=q?q[1].toUpperCase():"";$("#n").value=store.padName||"";$("#l").checked=store.padLittle==="1";
+function msg(t){$("#msg").textContent=t}
+function send(m){if(cast_){cast_.sendMessage(TV_LINK.castChannel,m).catch(function(){})}else if(conn&&conn.open)conn.send(m)}
+function hello(){send({t:"join",id:store.padId,name:$("#n").value,little:$("#l").checked})}
+function save(){store.padName=$("#n").value.trim();store.padLittle=$("#l").checked?"1":"0"}
+function show(p){$("#join").classList.toggle("on",!p);$("#pad").classList.toggle("on",p);if(p)center()}
+function connect(){
+  clearTimeout(retry);if(peer)peer.destroy();var me=peer=new Peer(TV_LINK.peerOptions());open=false;
+  var give=setTimeout(function(){if(!open&&me===peer)again()},9000);
+  me.on("open",function(){var c=conn=me.connect(TV_LINK.roomPrefix+code,{reliable:false,serialization:"json"});
+    c.on("open",function(){open=true;tries=0;clearTimeout(give);hello()});c.on("data",got);
+    c.on("close",function(){if(me===peer&&want){open=false;again()}})});
+  me.on("error",function(e){if(me!==peer)return;if(e.type==="peer-unavailable"&&!st.phase){want=false;clearTimeout(give);show(false);msg("No game has that code. Check the four letters on the TV.")}else if(!open)again()});
+}
+function again(){if(!want)return;clearTimeout(retry);tries++;$("#say").textContent="Reconnecting…";msg("Still trying to reach the TV. Use the same Wi-Fi network as the TV.");if(tries>6&&!st.phase){want=false;return msg("Could not reach the TV. Check that both devices are on the same Wi-Fi network, then press Join.")}retry=setTimeout(connect,1200)}
+function got(m){if(typeof m==="string"){try{m=JSON.parse(m)}catch(e){return}}
+  if(m.t==="buzz"){if(navigator.vibrate)navigator.vibrate(Math.min(300,+m.ms||0));return}
+  if(m.t==="full"){want=false;show(false);msg("The game already has eight players.");return}
+  if(m.t!=="state")return;st=m;var rest=m.phase==="lobby"||m.phase==="final";document.documentElement.style.setProperty("--me",COL[m.color]||COL[0]);
+  $("#who").textContent=m.name;$("#act").textContent=m.phase==="intro"||m.phase==="play"?m.verb:"HELLO";$("#start").style.display=rest?"":"none";$("#col").style.display=rest?"":"none";$("#bots").style.display=rest?"":"none";$("#bots").textContent="Computer players: "+(m.bots?"on":"off");$("#start").textContent=m.phase==="final"?"Play again":"Start";
+  var th=["","1st","2nd","3rd"][m.place]||m.place+"th";
+  $("#say").textContent=m.phase==="lobby"?"":m.phase==="intro"?m.title:m.phase==="play"?m.title:m.phase==="scores"?th+" place, +"+m.pts:"You finished "+th;show(true)}
+$("#go").onclick=function(){save();if(!cast_){code=$("#c").value.trim().toUpperCase();if(!/^[A-Z]{4}$/.test(code))return msg("Type the four letters shown on the TV.")}
+  if(!$("#n").value.trim())return msg("Type your name.");want=true;tries=0;st={};msg("Connecting…");wake();if(cast_)hello();else connect();
+  try{if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(function(){})}catch(e){}};
+$("#start").onclick=function(){send({t:"start"})};$("#col").onclick=function(){send({t:"color"})};$("#bots").onclick=function(){send({t:"bots",on:!st.bots})};
+function wake(){if(navigator.wakeLock)navigator.wakeLock.request("screen").catch(function(){})}
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&want){wake();if(!cast_&&!(conn&&conn.open))connect()}});
+/* joystick: put a thumb anywhere in the area and slide */
+var S=$("#stick"),sid=null,ox=0,oy=0,ix=0,iy=0,A=0,R=66;
+function put(bx,by,kx,ky){$("#base").style.left=bx+"px";$("#base").style.top=by+"px";$("#knob").style.left=kx+"px";$("#knob").style.top=ky+"px"}
+function center(){ox=S.clientWidth/2;oy=S.clientHeight/2;put(ox,oy,ox,oy)}addEventListener("resize",center);
+S.addEventListener("pointerdown",function(e){if(sid!==null)return;sid=e.pointerId;S.setPointerCapture(sid);var r=S.getBoundingClientRect();ox=e.clientX-r.left;oy=e.clientY-r.top;put(ox,oy,ox,oy);e.preventDefault()});
+S.addEventListener("pointermove",function(e){if(e.pointerId!==sid)return;var r=S.getBoundingClientRect(),x=e.clientX-r.left-ox,y=e.clientY-r.top-oy,d=Math.sqrt(x*x+y*y)||1,k=Math.min(d,R);ix=d<9?0:x/d*k/R;iy=d<9?0:y/d*k/R;if(d>R*1.6){ox+=x/d*(d-R*1.6);oy+=y/d*(d-R*1.6)}put(ox,oy,ox+x/d*k,oy+y/d*k);push()});
+function lift(e){if(e.pointerId!==sid)return;sid=null;ix=iy=0;center();push(1)}S.addEventListener("pointerup",lift);S.addEventListener("pointercancel",lift);
+var B=$("#act");function press(v){return function(e){A=v;B.classList.toggle("down",!!v);if(v&&navigator.vibrate)navigator.vibrate(12);push(1);e.preventDefault()}}
+B.addEventListener("pointerdown",press(1));["pointerup","pointercancel","lostpointercapture"].forEach(function(n){B.addEventListener(n,press(0))});
+document.addEventListener("contextmenu",function(e){if(!/INPUT/.test(e.target.tagName))e.preventDefault()});
+/* a game controller connected to this phone or tablet is passed along */
+var pad=null;function poll(){var gs=navigator.getGamepads?navigator.getGamepads():[],g=null,i;for(i=0;i<gs.length;i++)if(gs[i]&&gs[i].connected){g=gs[i];break}if(!g){pad=null;return}
+  var x=g.axes[0]||0,y=g.axes[1]||0,a=0,s=g.mapping==="standard",b=g.buttons;if(Math.abs(x)<.28)x=0;if(Math.abs(y)<.28)y=0;for(i=0;i<b.length;i++)if(b[i].pressed&&!(s&&i>11&&i<16))a=1;
+  if(s&&b.length>15){if(b[14].pressed)x=-1;if(b[15].pressed)x=1;if(b[12].pressed)y=-1;if(b[13].pressed)y=1}pad={x:x,y:y,a:a}}
+var last="",at=0;function push(now){var x=ix,y=iy,a=A;if(pad&&(pad.x||pad.y||pad.a)){x=pad.x;y=pad.y;a=pad.a||A}var k=x.toFixed(2)+y.toFixed(2)+a,t=performance.now();if(!want||(!now&&t-at<33)||(k===last&&t-at<150&&!now))return;last=k;at=t;send({t:"in",n:++seq,x:+x.toFixed(2),y:+y.toFixed(2),a:a})}
+setInterval(function(){poll();push()},33);
+/* Chromecast button, shown only when an application ID has been entered in lib/tv-link.js */
+if(TV_LINK.castAppId&&window.chrome){window.__onGCastApiAvailable=function(ok){if(!ok)return;var C=cast.framework.CastContext.getInstance();C.setOptions({receiverApplicationId:TV_LINK.castAppId,autoJoinPolicy:chrome.cast.AutoJoinPolicy.ORIGIN_SCOPED});$("#castb").style.display="block";
+  C.addEventListener(cast.framework.CastContextEventType.SESSION_STATE_CHANGED,function(e){var s=cast.framework.SessionState;if(e.sessionState===s.SESSION_STARTED||e.sessionState===s.SESSION_RESUMED){cast_=C.getCurrentSession();cast_.addMessageListener(TV_LINK.castChannel,function(n,m){got(m)});$("#castb").textContent="The game is on the TV";msg("Type your name, then press Join. Other players use the code on the TV.")}else if(e.sessionState===s.SESSION_ENDED){cast_=null;want=false;show(false);$("#castb").textContent="Put the game on the TV"}});
+  $("#castb").onclick=function(){C.requestSession().catch(function(){})}};var s=document.createElement("script");s.src="https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1";document.head.appendChild(s)}
+})();
+</script>
+</body>
+</html>
