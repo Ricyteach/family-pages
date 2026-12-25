@@ -37,5 +37,14 @@ window.GAMES = [
     kind: "Theater directing game",
     time: "15 minutes or all afternoon",
     about: "You are the director. Choose one of eleven plays or write your own. Cast the actors, dress them, light the stage, change the script, and watch the whole company perform it on Opening Night."
+  },
+  {
+    title: "Dawnhammer",
+    folder: "dawnhammer",
+    cover: "cover.jpg",
+    color: "#0F5A5E",
+    kind: "Open-world space action adventure",
+    time: "Hours and hours",
+    about: "Fly between nine worlds, raid alien fortresses, survive the night, and walk around inside your own ship while it flies. Win back the stolen sunstones with a very small storm cloud for company."
   }
 ];
