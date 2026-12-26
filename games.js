@@ -36,7 +36,7 @@ window.GAMES = [
     color: "#4b3a8c",
     kind: "Theater directing game",
     time: "15 minutes or all afternoon",
-    about: "You are the director. Choose a fairy tale, a Bible story, Shakespeare or a classic novel, or write your own. Cast the actors, dress them, light the stage, change the script, and watch the whole company perform it on Opening Night."
+    about: "You are the director. Choose from 58 plays: fairy tales, Bible stories, Shakespeare, Dickens, Jane Austen, spooky classics and a television comedy. Or write your own. Cast the actors, dress them, light the stage, change the script, and watch the whole company perform it on Opening Night."
   },
   {
     title: "Dawnhammer",
