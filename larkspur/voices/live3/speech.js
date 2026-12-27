@@ -23,6 +23,7 @@ const FEEL = { joyful: [1.02, 1.05], happy: [1.01, 1.02], angry: [.99, 1.05], sa
 export const liftOf = size => lim((1 - (size || 1)) * .35, -.05, .12);
 export function delivery(a, s, size) {
   const v = voiceOf(a), F = FEEL[s && s.feel] || [1, 1], lift = v.child ? 0 : liftOf(size), n = plain(s && s.text).length; let p = v.p * F[0] * (1 + lift), r = v.r * F[1] * [.86, 1, 1.14][s && s.spd != null ? s.spd : 1]; 
+  if (FRENCH.test(plain(s && s.text))) r *= .88; // the French scene is easier to follow a little slower
   p = Math.round(p * 500) / 500; r = Math.round(r * 200) / 200; return { mix: v.mix, lang: v.lang, p, r: lim(r, .62, 1.35) };
 }
 export const gainOf = s => [.6, .85, 1][s && s.vol != null ? s.vol : 1];
