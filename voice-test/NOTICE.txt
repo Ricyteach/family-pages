@@ -1,0 +1,8 @@
+Songthrush
+The engine (engine/), library (src/) and tools are licensed under the Apache License 2.0.
+The files in dist/ are made from these works:
+- Kokoro-82M, weights and voices, by hexgrad. Apache-2.0. Text and melody stages, rounded and repacked. The voice tables are reduced to 32 rows.
+- AkinVox Faster Kokoro, mel head. Apache-2.0. Rounded and repacked. See licenses/FASTER_KOKORO_NOTICE.
+- Vocos (charactr/vocos-mel-24khz). MIT. Rounded and repacked. See licenses/VOCOS_LICENSE.
+- Word lists: from kale-tts-1-nano (KaleComputer), Apache-2.0, made from the CMU Pronouncing Dictionary. See licenses/CMUDICT_AND_WORD_LIST.
+No part comes from eSpeak NG.
