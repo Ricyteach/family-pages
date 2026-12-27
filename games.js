@@ -36,7 +36,7 @@ window.GAMES = [
     color: "#4b3a8c",
     kind: "Theater directing game",
     time: "15 minutes or all afternoon",
-    about: "You are the director. Choose from 87 plays: fairy tales, Bible stories, Easter plays, Shakespeare, Dickens, Jane Austen, Alice, Oz, Robin Hood, King Arthur, Sherlock Holmes, spooky classics, French comedy and a television show. Or write your own. Cast grown-ups, kids or both, dress them, light the stage, change the script, and watch the whole company perform it on Opening Night."
+    about: "You are the director. Choose from 89 plays: fairy tales, Bible stories, Easter plays, Shakespeare, Dickens, Jane Austen, Alice, Oz, Robin Hood, King Arthur, Sherlock Holmes, spooky classics, French comedy and a television show. Or write your own. Cast grown-ups, kids or both, dress them, light the stage, change the script, and watch the whole company perform it on Opening Night."
   },
   {
     title: "Dawnhammer",
