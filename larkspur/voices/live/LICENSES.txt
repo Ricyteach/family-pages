@@ -1,11 +1,11 @@
 Programs in this folder, and their licenses
 
 Kokoro-82M speech model and its voices (model-*.bin, af_*.bin and the other voices): Apache License 2.0, by hexgrad. Source: huggingface.co/hexgrad/Kokoro-82M
-ONNX Runtime Web (engine-*.bin and part of worker.js): MIT License, by Microsoft. Source: github.com/microsoft/onnxruntime
-phonemizer.js (part of worker.js): Apache License 2.0, by Xenova. Source: github.com/xenova/phonemizer.js
+ONNX Runtime Web (engine-*.bin and part of worker2.js): MIT License, by Microsoft. Source: github.com/microsoft/onnxruntime
+phonemizer.js (part of worker2.js): Apache License 2.0, by Xenova. Source: github.com/xenova/phonemizer.js
 eSpeak NG, inside phonemizer.js: GNU General Public License, version 3 or later. Source: github.com/espeak-ng/espeak-ng
 
-The complete source of the game's own part of worker.js is in the files live.worker.js, speech.js, sayings.js and voicetable.js beside this one.
+The complete source of the game's own part of worker2.js is in the files live.worker.js, speech.js, sayings.js and voicetable.js beside this one.
 
                                  Apache License
                            Version 2.0, January 2004

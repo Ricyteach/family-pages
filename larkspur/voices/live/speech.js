@@ -49,14 +49,16 @@ function listed(w, lang) {
 const PRO = /^(i|he|she|it|we|you|they|who|that|there|what|how|where|thou|ye|one|god|heaven|this)$/i;
 // Old spellings such as "wak'd" and "wand'ring" are written out before they are pronounced.
 const old = w => { let m; if ((m = w.match(/^([A-Za-z-]{2,})'d$/)) && !PRO.test(m[1])) return m[1].replace(/i$/, 'y').replace(/([^aeiou])y$/i, '$1i') + (/e$/.test(m[1]) ? 'd' : 'ed'); if ((m = w.match(/^([A-Za-z]{2,}[^aeiou])'(ring|red|rous|ry|ning|ling)$/))) return m[1] + ({ ring: 'ering', red: 'ered', rous: 'erous', ry: 'ery', ning: 'ening', ling: 'eling' })[m[2]]; if ((m = w.match(/^([a-z]{3,}in)'$/))) return m[1]; return w; };
+// A small word at the edge of a piece that was sent alone would be stressed, as in "Duke OF Syracuse". These are not.
+const SMALL = 'ðə|ðɪ|ænd|and|ʌv|ɒv|tə|tuː|ɪn|æt|at|maɪ|ðaɪ|baɪ|ɪz|æz|az|wɪð|fɔːɹ|fɔː|fɹʌm|fɹɒm|hɪz|hɜː|jʊɹ|jɔː|ɐ|ɐn|də|lə|ðæt|ðat|bʌt|bɐt|ɔːɹ|ɔː', S1 = new RegExp(`(^| )ˈ(${SMALL})$`), S2 = new RegExp(`^ˈ(${SMALL})(?= )`); const light = (p, before, after) => { if (after) p = p.replace(/^ˈeɪ$/, 'ɐ').replace(S1, '$1$2'); return before ? p.replace(S2, '$1') : p; };
 const PUNC = /([;:,.!?"()]+)/;
 // ph(text, language) comes from the pronouncing program: 'en-us' or 'en' (British).
 export async function phonemes(text, lang, ph) {
-  const T = wordsOf(text), out = [], L = lang === 'b' ? 'en' : 'en-us', put = async (q, l) => { if (q.length) { const s = q.join(' ').trim(); if (/[A-Za-z\u00c0-\u024f]/.test(s)) out.push(fix((await ph(s, l)).join(' ').trim(), lang)); q.length = 0; } };
+  let named = 0; const T = wordsOf(text), out = [], L = lang === 'b' ? 'en' : 'en-us', put = async (q, l, after) => { if (q.length) { const s = q.join(' ').trim(); if (/[A-Za-z\u00c0-\u024f]/.test(s)) out.push(light(fix((await ph(s, l)).join(' ').trim(), lang), named, after)); named = 0; q.length = 0; } };
   for (const part of T.split(PUNC)) {
     if (!part.trim()) continue; if (PUNC.test(part) && !/[A-Za-z]/.test(part)) { const p = part.replace(/\.{2,}/g, '\u2026').replace(/[()]/g, ',').replace(/"+/g, '').replace(/([,;:.])[,;:.]+/g, '$1').replace(/!{2,}/g, '!').replace(/\?{2,}/g, '?'); if (p) out.push('\u0001' + p); continue; }
     if (FRENCH.test(part)) { for (const w of part.trim().split(/\s+/)) if (FR[w.toLowerCase()]) out.push(FR[w.toLowerCase()]); else await put([w], L); continue; }
-    const q = []; for (const w0 of part.trim().split(/\s+/)) { let w = w0, p = null; const m = w.match(/^\u0002(.+)\u0002$/); if (m) p = m[1]; else { p = listed(w, lang) || listed(w.replace(/'$/, ''), lang); if (!p) w = old(w); if (!p && w !== w0) p = listed(w, lang); } if (p) { await put(q, L); out.push(p); } else q.push(w); } await put(q, L);
+    named = 0; const q = []; for (const w0 of part.trim().split(/\s+/)) { let w = w0, p = null; const m = w.match(/^\u0002(.+)\u0002$/); if (m) p = m[1]; else { p = listed(w, lang) || listed(w.replace(/'$/, ''), lang); if (!p) w = old(w); if (!p && w !== w0) p = listed(w, lang); } if (p) { await put(q, L, 1); out.push(p); named = 1; } else q.push(w); } await put(q, L);
   }
   let s = ''; for (const o of out) s += o[0] === '\u0001' ? o.slice(1) : (s ? ' ' : '') + o; s = s.replace(/\u0002/g, '').trim(); if (!/[.!?\u2026,;:]$/.test(s)) s += '.'; return s;
 }
