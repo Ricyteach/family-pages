@@ -85,7 +85,14 @@ export const isShort = p => p.length < 17 && !p.includes(',');
 export function firstPart(x, sounds, r) { const N = 240, e = []; for (let j = 0; j + N <= x.length; j += N) { let q = 0; for (let z = j; z < j + N; z++) q += x[z] * x[z]; e.push(Math.sqrt(q / N)); } const top = Math.max(...e), a = e.findIndex(v => v > top * .15), lo = a + sounds * 6 / r, hi = Math.min(e.length - 60, a + (34 + sounds * 10) / r); let from = 0, len = 0, k = 0; for (let j = a + 8; j < hi + 25; j++) { k = e[j] < top * .05 ? k + 1 : 0; const f = j - k + 1; if (k > len && f >= lo && f <= hi) { len = k; from = f; } } return len < 5 ? null : x.subarray(0, (from + Math.min(5, len - 1)) * N); }
 async function speakShort(p, d, run, rows) { const say = async (q, r) => { const ids = tokens(q); return run(ids, styleRow(d.mix, rows, ids.length), r / d.p); }; const x = firstPart(await say(p.replace(/([.!?])$/, '$1') + AFTER[d.lang], d.r), p.replace(/[^a-zɑ-ʒæðθŋɡ]/g, '').length, d.r / d.p); return x && x.length > RATE * .16 ? x : say(p, d.r * 1.1); }
 // Speak one line. run(ids, style, speed) gives raw samples; ph is the pronouncing program; rows are the voices.
-export async function speakLine({ text, d, run, ph, rows, max }) {
-  const out = []; for (const b of breaths(text, max)) { const p = await phonemes(b, d.lang, ph), ids = tokens(p), raw = isShort(p) ? await speakShort(p, d, run, rows) : await run(ids, styleRow(d.mix, rows, ids.length), d.r / d.p); out.push(resample(trim(raw), d.p)); }
+// Now and then the model makes a short "s" before a first word that has none ("s-I am late"). The sound up to the first voice is cut away.
+const NOHISS = /^[ˈˌ]*(?!dʒ)[nmlɹwjaeiouɑæɐʌɔɒəɛɪʊɜbɡ]/;
+export function clearStart(x, p) {
+  if (!NOHISS.test(p)) return x; const N = 480, W = []; for (let i = 0; i + N <= x.length && W.length < 25; i += N) { let e = 0, h = 0; for (let j = i + 1; j < i + N; j++) { e += x[j] * x[j]; h += (x[j] - x[j - 1]) ** 2; } W.push([Math.sqrt(e / N), h / (e + 1e-12)]); }
+  const top = Math.max(...W.map(w => w[0]), .001), voice = W.findIndex(w => w[0] > top * .25 && w[1] < .4); let n = 0, last = 0, most = 0; for (let k = 0; k < voice; k++) if (W[k][0] > top * .08 && W[k][1] > 1) { n++; last = k + 1; most = Math.max(most, W[k][0] / top); }
+  if (n < 2 || n * most < .35) return x; const o = x.slice(last * N + 240); for (let i = 0; i < 120 && i < o.length; i++) o[i] *= i / 120; return o;
+}
+export async function speakLine({ text, d, run, ph, rows, max, raw: asMade }) {
+  const out = []; for (const b of breaths(text, max)) { const p = await phonemes(b, d.lang, ph), ids = tokens(p), raw = isShort(p) ? await speakShort(p, d, run, rows) : await run(ids, styleRow(d.mix, rows, ids.length), d.r / d.p); out.push(resample(asMade ? trim(raw) : clearStart(trim(raw), p), d.p)); }
   const gap = RATE * .16 | 0, n = out.reduce((k, x) => k + x.length, 0) + gap * Math.max(0, out.length - 1), all = new Float32Array(n); let at = 0; for (const x of out) { all.set(x, at); at += x.length + gap; } return level(all);
 }
