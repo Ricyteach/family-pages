@@ -1,11 +1,26 @@
 Songthrush
-The engine (engine/), library (src/) and tools are licensed under the Apache License 2.0.
-The files in dist/ are made from these works:
-- Kokoro-82M, weights and voices, by hexgrad. Apache-2.0. Text and melody stages, rounded and repacked. The voice tables are reduced to 32 rows.
-- AkinVox Faster Kokoro, mel head. Apache-2.0. Rounded and repacked. See licenses/FASTER_KOKORO_NOTICE.
-- Vocos (charactr/vocos-mel-24khz). MIT. Rounded and repacked. See licenses/VOCOS_LICENSE.
-- Word lists: from kale-tts-1-nano (KaleComputer), Apache-2.0, made from the CMU Pronouncing Dictionary. See licenses/CMUDICT_AND_WORD_LIST.
-No part comes from eSpeak NG.
+The engine (engine/), the library (src/), the tools, tests and pages are licensed under the Apache License 2.0 (LICENSE).
+
+The data files (dist/, site/, testpage/data/ and adapter/larkspur/live3/) are made from these works, with these changes:
+
+1. Kokoro-82M, weights and voices, by hexgrad. Apache-2.0 (licenses/KOKORO_LICENSE).
+   https://huggingface.co/hexgrad/Kokoro-82M
+   Changes: all weights rounded to 7 bits, inputs scaled, repacked. Voice tables reduced to 32 rows of 16-bit numbers.
+   The table of symbols in src/symbols.js is Kokoro's. Kokoro follows the design of StyleTTS 2 by Yinghao Aaron Li (MIT code).
+2. AkinVox Faster Kokoro, mel head, Copyright 2026 AkinVox. Apache-2.0 (licenses/FASTER_KOKORO_NOTICE).
+   https://huggingface.co/AKinvox/faster-kokoro-v1
+   Changes: rounded, inputs scaled, repacked. The network was written again in C; it can also work on a part of a line.
+3. Vocos (charactr/vocos-mel-24khz), Copyright 2023 Charactr Inc. MIT (licenses/VOCOS_LICENSE).
+   https://huggingface.co/charactr/vocos-mel-24khz
+   Changes: rounded, inputs scaled, repacked. The network was written again in C.
+4. Word lists, American and British, from kale-tts-1-nano by KaleComputer. Apache-2.0, made from the CMU Pronouncing
+   Dictionary, Copyright 1993-2015 Carnegie Mellon University (licenses/CMUDICT_AND_WORD_LIST).
+   https://huggingface.co/KaleComputer/kale-tts-1-nano
+   Changes: names with digits and signs left out, packed. dist/guess.bin was trained by tools/guesser.py on these lists.
+
+No part comes from eSpeak NG. The sounds in listening/ and testpage/sounds/ are synthetic speech. Some of them were made for
+comparison with ONNX Runtime (MIT, Microsoft) and pronounced with eSpeak NG; neither program is included here.
+adapter/larkspur/ joins the library to the game "Curtain Up at the Larkspur"; the game's own files are not included.
 
 
 
